@@ -1,0 +1,71 @@
+TECHNICAL GUIDE: API Integration
+Anthrasync Platform v3.2
+
+=== SECTION 1: AUTHENTICATION ===
+
+1.1 API Keys
+All API requests require authentication via API keys. Generate your API key from Dashboard > Settings > API Keys.
+
+Include the key in the Authorization header:
+  Authorization: Bearer YOUR_API_KEY
+
+1.2 Rate Limits
+- Starter plan: 100 requests/minute
+- Professional plan: 1,000 requests/minute
+- Enterprise plan: 10,000 requests/minute
+
+Exceeding limits returns HTTP 429. Use exponential backoff for retries.
+
+=== SECTION 2: ENDPOINTS ===
+
+2.1 Base URL
+  Production: https://api.anthrasync.com/v3
+  Sandbox: https://sandbox.anthrasync.com/v3
+
+2.2 Core Endpoints
+POST /documents/upload — Upload documents for processing
+GET  /documents/{id}   — Retrieve document metadata
+POST /query            — Query the knowledge base
+GET  /health           — Check API health status
+
+2.3 Request Format
+All requests and responses use JSON. Set Content-Type: application/json.
+
+=== SECTION 3: ERROR CODES ===
+
+3.1 Standard Error Responses
+- 400 Bad Request: Invalid parameters
+- 401 Unauthorized: Invalid or missing API key
+- 403 Forbidden: Insufficient permissions
+- 404 Not Found: Resource does not exist
+- 429 Too Many Requests: Rate limit exceeded
+- 500 Internal Server Error: Server-side issue
+
+=== SECTION 4: WEBHOOKS ===
+
+4.1 Setting Up Webhooks
+Configure webhooks from Dashboard > Integrations > Webhooks.
+Enter your endpoint URL and select events to subscribe to.
+
+4.2 Webhook Events
+- document.processed: Fired when document ingestion completes
+- query.completed: Fired when an async query finishes
+- subscription.renewed: Fired on billing renewal
+
+4.3 Security
+All webhooks include an X-Anthrasync-Signature header. Validate using HMAC-SHA256.
+
+=== SECTION 5: SDK ===
+
+5.1 Python SDK
+Install: pip install anthrasync-sdk
+
+from anthrasync import Client
+client = Client(api_key="YOUR_KEY")
+result = client.query("What is the refund policy?")
+
+5.2 JavaScript SDK
+Install: npm install @anthrasync/sdk
+
+import { AnthrasyncClient } from '@anthrasync/sdk';
+const client = new AnthrasyncClient({ apiKey: 'YOUR_KEY' });
